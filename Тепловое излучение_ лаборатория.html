@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тепловое излучение: лаборатория</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: спокойный лабораторный тон, как стенд в физпрактикуме
+   IDEA: смотровое окно печи + спектрометр: тело светится реальным цветом своей температуры
+   PICTURE: большой график спектра Планка и раскалённый шар рядом, оба живые
+   COLOUR and TYPE: печная тьма для обеих тем, цвет каления как акцент, бирюза для сравнения; Literata + Inter
+   LAYOUT: заголовок, график + шар, панель ручек, ниже формулы с подстановкой */
+:root{color-scheme:dark;--bg:#100d0b;--bg2:#1a1512;--bg3:#241d19;--line:#3a302a;--ink:#f1e8dd;--mute:#a99a8c;--teal:#5fb8b2;--hot:#ff8a4c;--glow:#ffb070}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans","DejaVu Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.4vw,48px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:Literata,"Noto Serif","DejaVu Serif",Georgia,serif;font-weight:600;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05}
+h2{font-size:clamp(24px,2.6vw,32px);line-height:1.1;margin-bottom:6px}
+h3{font-size:19px;line-height:1.2}
+.lead{color:var(--mute);max-width:70ch;margin:10px 0 0}
+.top{padding-bottom:12px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;margin-top:20px}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:14px}
+.fig{position:relative;min-height:440px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.side{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.orb{width:100%;aspect-ratio:1/1;max-width:230px;margin:0 auto;display:block}
+.tbig{font-family:Literata,"Noto Serif",Georgia,serif;font-size:clamp(34px,4vw,44px);line-height:1;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbig small{font-size:16px;color:var(--mute);font-family:Inter,sans-serif;display:block;margin-top:6px}
+.glowname{text-align:center;color:var(--glow);font-weight:500;min-height:1.5em}
+dl{margin:0;display:grid;grid-template-columns:auto auto;gap:7px 10px;font-size:14px}
+dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctrl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 22px;padding:18px;margin-top:18px}
+.c label{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute);margin-bottom:4px}
+.c label b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:44px;background:transparent;-webkit-appearance:none;appearance:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--trk,linear-gradient(90deg,#2a2220,#7a1d0a,#e2541c,#ffb36b,#fff3e6,#cfe0ff))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--trk,linear-gradient(90deg,#2a2220,#7a1d0a,#e2541c,#ffb36b,#fff3e6,#cfe0ff))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--ink);border:3px solid var(--bg);margin-top:-8px;box-shadow:0 0 0 1px var(--line)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--ink);border:3px solid var(--bg)}
+input[type=range].plain{--trk:var(--bg3)}
+input[type=range].tl{--trk:linear-gradient(90deg,#1d3533,#5fb8b2)}
+input:focus-visible,button:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:999px;padding:0 14px;min-height:40px;cursor:pointer}
+button:hover{border-color:#6b5a4e}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.play{background:var(--hot);color:#1a0d05;border-color:var(--hot);font-weight:600;padding:0 20px}
+.span3{grid-column:1/-1}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row .lbl{font-size:14px;color:var(--mute);margin-right:4px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.card{padding:18px 20px}
+.card p{margin:8px 0 0;color:var(--mute);font-size:15px}
+.f{font-family:Literata,"Noto Serif",Georgia,serif;font-size:20px;margin-top:12px;line-height:1.9;overflow-x:auto;white-space:nowrap}
+.f i{font-style:italic}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.25}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}
+.fr>span:last-child{padding:0 4px}
+.v{color:var(--glow)}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+@media(min-width:901px){.fig{min-height:580px}}
+@media(max-width:900px){.stage{grid-template-columns:1fr}.side{display:grid;grid-template-columns:180px minmax(0,1fr);align-items:center}.side .orb{grid-row:span 3}.ctrl{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.fig{min-height:340px}.side{display:flex}.ctrl{grid-template-columns:1fr}.cards{grid-template-columns:1fr}.f{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <h1>Чем горячее тело, тем выше горб спектра и тем левее его максимум</h1>
+  <p class="lead">Двигайте температуру и смотрите, как меняется спектр абсолютно чёрного тела по формуле Планка и каким цветом тело видит глаз. Пунктиром — классическая формула Релея–Джинса: на коротких волнах она уходит в бесконечность.</p>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <div class="stage" id="stage">
+    <div class="panel fig" id="fig"><svg id="chart" role="img" aria-label="Спектр теплового излучения"></svg></div>
+    <aside class="panel side">
+      <svg class="orb" id="orb" viewBox="0 0 220 220" aria-label="Цвет тела при данной температуре"></svg>
+      <div class="tbig" id="tbig">2800 K<small>2527 °C</small></div>
+      <div class="glowname" id="glowname"></div>
+      <dl id="dl"></dl>
+    </aside>
+  </div>
+
+  <section class="panel ctrl" aria-label="Параметры">
+    <div class="c"><label for="t">Температура T <b id="tv"></b></label><input id="t" type="range" min="0" max="1000" step="1"></div>
+    <div class="c"><label for="e">Коэффициент черноты ε <b id="ev"></b></label><input id="e" class="plain" type="range" min="0.05" max="1" step="0.01"></div>
+    <div class="c"><label for="t2">Сравнить с T₂ <b id="t2v"></b></label><input id="t2" class="tl" type="range" min="0" max="1000" step="1"></div>
+    <div class="span3 row"><span class="lbl">Температура:</span><div class="chips" id="presets"></div></div>
+    <div class="span3 row"><span class="lbl">Поверхность:</span><div class="chips" id="eps"></div></div>
+    <div class="span3 row"><span class="lbl">Показать:</span>
+      <button id="bCmp" aria-pressed="true">Кривая T₂</button>
+      <button id="bRJ" aria-pressed="true">Релей–Джинс</button>
+      <button id="bLog" aria-pressed="false">Логарифмические оси</button>
+      <button id="bLock" aria-pressed="false">Зафиксировать оси</button>
+      <button id="bPlay" class="play">▶ Нагреть</button>
+    </div>
+  </section>
+
+  <section style="margin-top:34px">
+    <h2>Те же законы с вашими числами</h2>
+    <p class="lead" style="margin-top:0">Все значения пересчитываются при каждом движении ползунков.</p>
+    <div class="cards" id="cards"></div>
+    <p class="note">Спектр построен как излучательная способность по длине волны M<sub>λ</sub>, Вт/(м²·мкм). В лекции та же формула Планка записана через круговую частоту ω: <i>E</i> = <i>hν</i> = <i>ħω</i>. Цвет шара рассчитан по кривым чувствительности глаза CIE 1931 и показывает оттенок; яркость условная.</p>
+  </section>
+</div></main>
+
+<script>
+{
+const C1=3.741771852e8, C2=14387.77, B=2897.77, SIG=5.670374e-8, HCK=14387.77;
+const st={T:2800,T2:2000,eps:1,cmp:true,rj:true,log:false,lock:false,locked:null,play:false};
+const $=id=>document.getElementById(id);
+const sl2T=s=>100*Math.pow(120,s/1000), T2sl=T=>1000*Math.log(T/100)/Math.log(120);
+const M=(l,T)=>{const x=C2/(l*T);return x>700?0:C1/(l**5)/Math.expm1(x)};
+const RJ=(l,T)=>C1*T/(C2*l**4);
+const peak=T=>M(B/T,T);
+const LM='λ<tspan baseline-shift="sub" font-size="10">max</tspan>';
+const sup=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+const com=s=>s.replace('.',',');
+function num(x,p=3){if(x===0)return'0';const a=Math.abs(x);if(a>=0.01&&a<1e5){let s=x.toPrecision(p);if(s.includes('e'))s=String(Number(s));else if(s.includes('.'))s=s.replace(/0+$/,'').replace(/\.$/,'');return com(s)}const e=Math.floor(Math.log10(a));let m=x/10**e;let ms=m.toPrecision(p).replace(/0+$/,'').replace(/\.$/,'');if(ms==='10'){ms='1';return com(ms)+'·10'+sup(e+1)}return (ms==='1'?'':com(ms)+'·')+'10'+sup(e)}
+function power(w){return w>=1e6?num(w/1e6)+' МВт/м²':w>=1e3?num(w/1e3)+' кВт/м²':num(w)+' Вт/м²'}
+function lam(l){return l<1?num(l*1000,3)+' нм':num(l,3)+' мкм'}
+// цвет черного тела: CIE 1931 (аппроксимация Wyman–Sloan–Shirley)
+const g=(x,m,a,b)=>{const t=(x-m)/(x<m?a:b);return Math.exp(-0.5*t*t)};
+const xb=l=>1.056*g(l,599.8,37.9,31)+0.362*g(l,442,16,26.7)-0.065*g(l,501.1,20.4,26.2);
+const yb=l=>0.821*g(l,568.8,46.9,40.5)+0.286*g(l,530.9,16.3,31.1);
+const zb=l=>1.217*g(l,437,11.8,36)+0.681*g(l,459,26,13.8);
+function XYZ(T){let X=0,Y=0,Z=0;for(let n=380;n<=780;n+=5){const p=M(n/1000,T);X+=p*xb(n);Y+=p*yb(n);Z+=p*zb(n)}return[X,Y,Z]}
+const gam=c=>c<=0.0031308?12.92*c:1.055*Math.pow(c,1/2.4)-0.055;
+function bb(T,eps){const[X,Y,Z]=XYZ(T);let r=3.2406*X-1.5372*Y-0.4986*Z,gg=-0.9689*X+1.8758*Y+0.0415*Z,b=0.0557*X-0.204*Y+1.057*Z;r=Math.max(r,0);gg=Math.max(gg,0);b=Math.max(b,0);const mx=Math.max(r,gg,b)||1;const lo=Math.log10(XYZ(720)[1]),hi=Math.log10(XYZ(1750)[1]);let br=(Math.log10(Y*eps+1e-300)-lo)/(hi-lo);br=Math.min(1,Math.max(0,br));const c=[r,gg,b].map(v=>Math.round(255*gam(v/mx)));return{c,br}}
+const rgb=(c,k=1)=>`rgb(${c.map(v=>Math.round(v*k)).join(',')})`;
+function visFrac(T){let s=0;const n=200,a=0.38,bnd=0.78,h=(bnd-a)/n;for(let i=0;i<=n;i++){const w=i===0||i===n?1:i%2?4:2;s+=w*M(a+i*h,T)}return s*h/3/(SIG*T**4)}
+function band(l){return l<0.38?'ультрафиолет':l<=0.78?'видимый свет':l<3?'ближний ИК':'тепловой ИК'}
+function glowName(T){return T<700?'Глаз не видит: светит в ИК':T<900?'Тёмно-красное каление':T<1100?'Вишнёвое каление':T<1300?'Красно-оранжевое':T<1500?'Оранжевое каление':T<1750?'Жёлтое каление':T<2600?'Белое, тёплый оттенок':T<7500?'Белое каление':'Голубовато-белое'}
+
+// --- график ---
+const svg=$('chart');
+function ticks(a,b,px){const raw=(b-a)/Math.max(2,px/90),p=10**Math.floor(Math.log10(raw)),f=raw/p,st=(f<1.5?1:f<3.5?2:f<7.5?5:10)*p,out=[];for(let v=Math.ceil(a/st)*st;v<=b+1e-9;v+=st)out.push(+v.toPrecision(10));return out}
+function draw(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const small=W<520,m={l:small?46:70,r:16,t:20,b:small?50:58},pw=W-m.l-m.r,ph=H-m.t-m.b;
+  const Ts=[st.T].concat(st.cmp?[st.T2]:[]);
+  let x0,x1,y0,y1;
+  if(st.log){x0=0.1;x1=100;y0=1e-2;y1=1e10}
+  else{let lim=st.lock&&st.locked;if(!lim){const Tm=Math.min(...Ts);lim={x1:Math.min(250,Math.max(1.5,4.6*B/Tm)),y1:1.15*Math.max(...Ts.map(T=>peak(T)*st.eps))};if(st.lock)st.locked=lim}x0=0;x1=lim.x1;y0=0;y1=lim.y1}
+  const L=Math.log10;
+  const sx=st.log?x=>m.l+pw*(L(x)-L(x0))/(L(x1)-L(x0)):x=>m.l+pw*(x-x0)/(x1-x0);
+  const sy=st.log?y=>m.t+ph*(1-(L(Math.max(y,y0/10))-L(y0))/(L(y1)-L(y0))):y=>m.t+ph*(1-(y-y0)/(y1-y0));
+  const N=420,xs=[];for(let i=0;i<=N;i++)xs.push(st.log?x0*Math.pow(x1/x0,i/N):x1*(i+0.3)/N);
+  const path=f=>xs.map((x,i)=>(i?'L':'M')+sx(x).toFixed(1)+','+sy(f(x)).toFixed(1)).join('');
+  const body=bb(st.T,st.eps),col=body.br<0.35?'#ff7a45':rgb(body.c);
+  let o=`<defs><clipPath id="cp"><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/></clipPath>
+  <linearGradient id="vis" x1="0" x2="1"><stop offset="0" stop-color="#7a2cff"/><stop offset=".15" stop-color="#2f4bff"/><stop offset=".3" stop-color="#00a6ff"/><stop offset=".42" stop-color="#18d46a"/><stop offset=".55" stop-color="#d8f000"/><stop offset=".65" stop-color="#ffc400"/><stop offset=".78" stop-color="#ff5a00"/><stop offset="1" stop-color="#b10000"/></linearGradient>
+  <linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".45"/><stop offset="1" stop-color="${col}" stop-opacity=".02"/></linearGradient></defs>`;
+  // сетка
+  const xt=st.log?[0.1,1,10,100]:ticks(x0,x1,pw), yt=st.log?[-2,0,2,4,6,8,10].map(e=>10**e):ticks(y0,y1,ph*1.4);
+  o+=xt.map(v=>`<line x1="${sx(v)}" x2="${sx(v)}" y1="${m.t}" y2="${m.t+ph}" stroke="#2c241f"/><text x="${sx(v)}" y="${m.t+ph+20}" fill="#a99a8c" font-size="12" text-anchor="middle">${st.log?com(String(v)):num(v)}</text>`).join('');
+  if(st.log)for(let d=0.1;d<100;d*=10)for(let k=2;k<10;k++)o+=`<line x1="${sx(d*k)}" x2="${sx(d*k)}" y1="${m.t}" y2="${m.t+ph}" stroke="#1f1a16"/>`;
+  o+=yt.map(v=>`<line x1="${m.l}" x2="${m.l+pw}" y1="${sy(v)}" y2="${sy(v)}" stroke="#2c241f"/>${small&&!st.log?'':`<text x="${m.l-8}" y="${sy(v)+4}" fill="#a99a8c" font-size="12" text-anchor="end">${st.log?'10'+sup(Math.round(Math.log10(v))):num(v,2)}</text>`}`).join('');
+  // видимая область
+  const va=sx(0.38),vb=sx(0.78);
+  o+=`<rect x="${va}" y="${m.t}" width="${vb-va}" height="${ph}" fill="url(#vis)" opacity=".10"/><rect x="${va}" y="${m.t+ph+2}" width="${vb-va}" height="5" fill="url(#vis)"/>`;
+  if(vb-va>34)o+=`<text x="${(va+vb)/2}" y="${m.t+ph-8}" fill="#d8c9b8" font-size="12" text-anchor="middle">видимый</text>`;
+  o+=`<g clip-path="url(#cp)">`;
+  if(st.log){const Tl=[100,12000];o+=`<path d="M${sx(B/Tl[0])},${sy(peak(Tl[0])*st.eps)}L${sx(B/Tl[1])},${sy(peak(Tl[1])*st.eps)}" stroke="#d8c9b8" stroke-dasharray="2 5" stroke-width="1.5" fill="none"/>`}
+  if(st.cmp){const T=st.T2;o+=`<path d="${path(x=>M(x,T)*st.eps)}" fill="none" stroke="var(--teal)" stroke-width="2" stroke-dasharray="7 5"/>`}
+  if(st.rj)o+=`<path d="${path(x=>RJ(x,st.T)*st.eps)}" fill="none" stroke="#e8d7c2" stroke-width="1.6" stroke-dasharray="4 4" opacity=".75"/>`;
+  const base=st.log?sy(y0):sy(0);
+  o+=`<path d="${path(x=>M(x,st.T)*st.eps)}L${sx(xs[N])},${base}L${sx(xs[0])},${base}Z" fill="url(#ar)"/>`;
+  o+=`<path d="${path(x=>M(x,st.T)*st.eps)}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round"/>`;
+  o+=`</g>`;
+  // подписи
+  {const it=[[col,'',`T = ${Math.round(st.T)} K`]];if(st.cmp)it.push(['#5fb8b2','7 5',`T₂ = ${Math.round(st.T2)} K`]);if(st.rj)it.push(['#e8d7c2','4 4',small?'Релей–Джинс':'Релей–Джинс (классика)']);if(st.log)it.push(['#d8c9b8','2 5',small?'закон Вина':'максимумы: закон Вина']);
+   const lw=small?128:182,lx=m.l+pw-lw-8;let ly=small?m.t+Math.round(ph*0.3):m.t+10;o+=`<rect x="${lx-8}" y="${ly-6}" width="${lw+8}" height="${it.length*20+8}" rx="8" fill="#100d0b" opacity=".82"/>`;
+   for(const[c,d,t]of it){o+=`<line x1="${lx}" x2="${lx+24}" y1="${ly+8}" y2="${ly+8}" stroke="${c}" stroke-width="2.4" ${d?`stroke-dasharray="${d}"`:''}/><text x="${lx+32}" y="${ly+12}" fill="#e8dccd" font-size="12">${t}</text>`;ly+=20}}
+  const mk=(T,c,lab,dy)=>{const lx=B/T,py=peak(T)*st.eps;if(lx<x0||lx>x1)return'';const X=sx(lx),Y=sy(py),right=X<m.l+pw*0.62;
+    return `<line x1="${X}" x2="${X}" y1="${Y}" y2="${m.t+ph}" stroke="${c}" stroke-dasharray="2 3" opacity=".8"/><circle cx="${X}" cy="${Y}" r="5" fill="${c}" stroke="#100d0b" stroke-width="2"/><text x="${right?X+10:X-10}" y="${Math.max(m.t+14,Y-10+dy)}" fill="${c}" font-size="13" font-weight="600" text-anchor="${right?'start':'end'}">${lab}</text>`};
+  if(st.cmp)o+=mk(st.T2,'#5fb8b2',`${LM} = ${lam(B/st.T2)}`,peak(st.T2)>peak(st.T)*0.8?18:0);
+  o+=mk(st.T,col,`${LM} = ${lam(B/st.T)}`,0);
+  o+=`<line x1="${m.l}" x2="${m.l+pw}" y1="${m.t+ph}" y2="${m.t+ph}" stroke="#6b5a4e"/><line x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${m.t+ph}" stroke="#6b5a4e"/>`;
+  o+=`<text x="${m.l+pw/2}" y="${H-12}" fill="#d8c9b8" font-size="13" text-anchor="middle">длина волны λ, мкм${st.log?' (лог. шкала)':''}</text>`;
+  if(!small)o+=`<text transform="translate(16 ${m.t+ph/2}) rotate(-90)" fill="#d8c9b8" font-size="13" text-anchor="middle">M<tspan baseline-shift="sub" font-size="10">λ</tspan>, Вт/(м²·мкм)</text>`;
+  svg.innerHTML=o;
+}
+function orb(){
+  const {c,br}=bb(st.T,st.eps),o=$('orb');
+  const core=c.map(v=>Math.round(v+(255-v)*0.55*br)),mid=rgb(c,0.25+0.75*br),edge=rgb(c,0.12+0.5*br);
+  const dark=br<0.02;
+  o.innerHTML=`<defs><radialGradient id="og" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="${dark?'#3a312b':rgb(core)}"/><stop offset=".55" stop-color="${dark?'#241d19':mid}"/><stop offset="1" stop-color="${dark?'#14100d':edge}"/></radialGradient>
+  <radialGradient id="halo"><stop offset=".45" stop-color="${rgb(c)}" stop-opacity="${(0.55*br).toFixed(3)}"/><stop offset="1" stop-color="${rgb(c)}" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="110" cy="110" r="108" fill="url(#halo)"/>
+  <circle cx="110" cy="110" r="64" fill="url(#og)"/>
+  ${dark?`<circle cx="110" cy="110" r="78" fill="none" stroke="#7a3b5a" stroke-width="1.5" stroke-dasharray="3 6"/><text x="110" y="206" fill="#a99a8c" font-size="12" text-anchor="middle">излучает, но в инфракрасном</text>`:''}`;
+}
+function cards(){
+  const T=st.T,e=st.eps,lm=B/T,Lw=e*SIG*T**4,xv=HCK/(0.55*T),ratio=RJ(0.55,T)/M(0.55,T),r100=RJ(100,T)/M(100,T);
+  const Tf=Math.round(T);
+  const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+  $('cards').innerHTML=[
+   ['Закон смещения Вина','Положение максимума обратно пропорционально температуре.',
+    `<i>λ</i><sub>max</sub> = ${fr('<i>b</i>','<i>T</i>')} = ${fr('2,898·10⁻³ м·К',Tf+' К')} = <span class="v">${lam(lm)}</span>`],
+   ['Закон Стефана–Больцмана','Полная мощность с 1 м² по всем длинам волн, с поправкой на черноту ε.',
+    `<i>L</i> = <i>εσT</i>⁴ = ${num(e,2)}·5,67·10⁻⁸·${Tf}⁴ = <span class="v">${power(Lw)}</span>`],
+   ['Формула Планка','Экспонента в знаменателе обрезает короткие волны: порция <i>hν</i> там велика по сравнению с <i>kT</i>.',
+    `<i>M<sub>λ</sub></i> = ${fr('2π<i>hc</i>²','<i>λ</i>⁵')}·${fr('1','e<sup><i>hc</i>/<i>λkT</i></sup> − 1')}, &nbsp; при 0,55 мкм: ${fr('<i>hν</i>','<i>kT</i>')} = <span class="v">${num(xv)}</span>`],
+   ['Формула Релея–Джинса','Классика верна только на длинных волнах, а к ультрафиолету даёт бесконечность.',
+    `<i>M<sub>λ</sub></i> = ${fr('2π<i>ckT</i>','<i>λ</i>⁴')}, &nbsp; ${fr('<i>M</i><sub>РДж</sub>','<i>M</i><sub>Планк</sub>')}: 100 мкм → <span class="v">${num(r100)}</span>, 0,55 мкм → <span class="v">${num(ratio,2)}</span>`]
+  ].map(([h,p,f])=>`<article class="panel card"><h3>${h}</h3><p>${p}</p><div class="f">${f}</div></article>`).join('');
+}
+function side(){
+  const T=st.T,lm=B/T,Lw=st.eps*SIG*T**4;
+  $('tbig').innerHTML=`${Math.round(T)} K<small>${Math.round(T-273.15)} °C</small>`;
+  $('glowname').textContent=glowName(T);
+  const rows=[['λ<sub>max</sub>',lam(lm)],['Максимум в области',band(lm)],['Мощность <i>L</i>',power(Lw)],['Доля видимого света',num(100*visFrac(T),2)+' %'],['<i>L</i> / <i>L</i>(290 K)',num((T/290)**4)+'×']];
+  if(st.cmp)rows.push(['<i>L</i> / <i>L</i><sub>2</sub> = (<i>T</i>/<i>T</i><sub>2</sub>)⁴',num((T/st.T2)**4)+'×']);
+  $('dl').innerHTML=rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+}
+function sync(){
+  $('t').value=T2sl(st.T);$('t2').value=T2sl(st.T2);$('e').value=st.eps;
+  $('tv').textContent=Math.round(st.T)+' K';$('t2v').textContent=Math.round(st.T2)+' K';$('ev').textContent=num(st.eps,2);
+  $('t2').disabled=!st.cmp;
+  for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',Math.abs(+b.dataset.t-st.T)<1);
+  for(const b of document.querySelectorAll('#eps button'))b.setAttribute('aria-pressed',Math.abs(+b.dataset.e-st.eps)<0.005);
+  draw();orb();side();cards();
+}
+const presets=[[290,'Комната'],[310,'Человек'],[1000,'Вишнёвая сталь'],[1500,'Жёлтое каление'],[2800,'Нить лампы'],[6000,'Солнце'],[10000,'Голубая звезда']];
+$('presets').innerHTML=presets.map(([t,n])=>`<button data-t="${t}">${n} · ${t} K</button>`).join('');
+const epsP=[[1,'Чёрное тело · 1'],[0.8,'Окалина · 0,8'],[0.1,'Полированный металл · 0,1']];
+$('eps').innerHTML=epsP.map(([e,n])=>`<button data-e="${e}">${n}</button>`).join('');
+$('presets').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){stop();st.T=+b.dataset.t;sync()}});
+$('eps').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){st.eps=+b.dataset.e;sync()}});
+$('t').addEventListener('input',ev=>{stop();st.T=sl2T(+ev.target.value);sync()});
+$('t2').addEventListener('input',ev=>{st.T2=sl2T(+ev.target.value);sync()});
+$('e').addEventListener('input',ev=>{st.eps=+ev.target.value;sync()});
+const tog=(id,k,after)=>$(id).addEventListener('click',()=>{st[k]=!st[k];$(id).setAttribute('aria-pressed',st[k]);if(after)after();sync()});
+tog('bCmp','cmp');tog('bRJ','rj');tog('bLog','log');tog('bLock','lock',()=>{st.locked=null});
+let raf=0,t0=0;
+function stop(){if(st.play){st.play=false;cancelAnimationFrame(raf);$('bPlay').textContent='▶ Нагреть'}}
+function frame(ts){if(!t0)t0=ts;const ph=((ts-t0)/9000)%1,u=ph<0.5?ph*2:2-ph*2,s=u*u*(3-2*u);st.T=300*Math.pow(6500/300,s);sync();raf=requestAnimationFrame(frame)}
+$('bPlay').addEventListener('click',()=>{if(st.play)return stop();st.play=true;t0=0;$('bPlay').textContent='❚❚ Пауза';raf=requestAnimationFrame(frame)});
+window.__lab={set(o){Object.assign(st,o);if('lock'in o)st.locked=null;for(const[k,id]of[['cmp','bCmp'],['rj','bRJ'],['log','bLog'],['lock','bLock']])$(id).setAttribute('aria-pressed',st[k]);sync()}};
+const ro=new ResizeObserver(draw);ro.observe(svg);
+sync();
+}
+</script>
+</body>
+</html>
